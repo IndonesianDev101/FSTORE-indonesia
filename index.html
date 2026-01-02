@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>FSTORE</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+*{box-sizing:border-box;font-family:'Segoe UI', sans-serif;margin:0;padding:0}
+body{background:linear-gradient(to bottom,#cce6ff,#99ccff);}
+
+/* LOGIN */
+#loginPage{height:100vh;display:flex;justify-content:center;align-items:center}
+.login-box{background:white;padding:40px 30px;width:350px;border-radius:15px;box-shadow:0 10px 30px rgba(0,0,0,.2);text-align:center}
+.login-box h2{color:#1e88e5;margin-bottom:20px;font-size:28px;}
+.login-box input{width:100%;padding:12px;margin:10px 0;border:1px solid #ccc;border-radius:10px;}
+.login-box button{width:100%;padding:12px;margin-top:15px;background:linear-gradient(45deg,#1e88e5,#64b5f6);color:white;border:none;border-radius:10px;cursor:pointer;font-size:16px;transition:0.3s;}
+.login-box button:hover{opacity:.9}
+
+/* HEADER */
+header{background:#1e88e5;color:white;padding:15px 20px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 4px 10px rgba(0,0,0,.2);}
+header h1{font-size:22px;}
+header nav button{margin-left:10px;padding:8px 16px;border:none;border-radius:8px;background:#64b5f6;cursor:pointer;color:white;font-weight:bold;transition:.3s;}
+header nav button:hover{background:#1e88e5;}
+
+/* CONTAINER */
+.container{max-width:900px;margin:auto;padding:20px}
+
+/* POST BOX */
+.post-box{background:white;padding:20px;border-radius:15px;box-shadow:0 5px 15px rgba(0,0,0,.1);margin-bottom:20px;}
+.post-box textarea,.post-box input{width:100%;padding:12px;margin:10px 0;border:1px solid #ccc;border-radius:10px;}
+.post-box button{padding:12px 20px;background:linear-gradient(45deg,#1e88e5,#64b5f6);border:none;color:white;border-radius:10px;cursor:pointer;font-weight:bold;transition:.3s;}
+.post-box button:hover{opacity:.9}
+
+/* FEED CARD */
+.post{background:white;border-radius:15px;box-shadow:0 5px 15px rgba(0,0,0,.1);margin-bottom:20px;display:flex;align-items:flex-start;padding:15px;transition:.3s;}
+.post:hover{transform:translateY(-3px);}
+.post img.profile-pic{width:60px;height:60px;border-radius:50%;margin-right:15px;object-fit:cover}
+.post .post-content{flex:1}
+.post h4{margin:0;color:#1e88e5;font-size:18px;}
+.post a{color:#1565c0;text-decoration:none;}
+.post p{margin:5px 0;font-size:16px;}
+.post-actions{margin-top:8px;}
+.post-actions button{
+  margin-right:8px;
+  padding:6px 12px;
+  border:none;
+  border-radius:8px;
+  background:#64b5f6;
+  color:white;
+  cursor:pointer;
+  transition:.3s;
+  font-weight:bold;
+}
+.post-actions button:hover{opacity:.9}
+
+/* PROFILE BOX */
+.box{background:white;padding:25px;border-radius:15px;box-shadow:0 5px 20px rgba(0,0,0,.1);margin-bottom:20px;}
+.profile-pic-large{width:120px;height:120px;border-radius:50%;object-fit:cover;margin-bottom:15px}
+.big{font-size:28px;font-weight:bold;color:#003366;margin-top:10px;}
+textarea{resize:none;}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div id="loginPage">
+  <div class="login-box">
+    <h2>FSTORE</h2>
+    <input id="username" placeholder="Username">
+    <button onclick="login()">Login</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="homePage" style="display:none">
+<header>
+  <h1>FSTORE</h1>
+  <nav>
+    <button onclick="showBeranda()">Beranda</button>
+    <button onclick="showPostPage()">Post</button>
+    <button onclick="showKomisi()">Komisi</button>
+    <button onclick="showProfile()">Profile</button>
+    <button onclick="showSaved()">Saved</button>
+  </nav>
+</header>
+
+<div class="container">
+
+<!-- BERANDA -->
+<div id="beranda">
+  <div id="feed"></div>
+</div>
+
+<!-- POST PAGE -->
+<div id="postPage" style="display:none">
+  <div class="post-box">
+    <textarea id="postText" placeholder="Tulis produk/rekomendasi..."></textarea>
+    <input id="postLink" placeholder="Link Affiliate Shopee">
+    <button onclick="addPost()">Posting</button>
+  </div>
+</div>
+
+<!-- KOMISI -->
+<div id="komisiPage" style="display:none">
+  <div class="box" style="text-align:center">
+    <h2>Komisi Anda</h2>
+    <div class="big" id="komisiTotal">Rp 0</div>
+  </div>
+</div>
+
+<!-- PROFILE -->
+<div id="profilePage" style="display:none">
+  <div class="box" style="text-align:center">
+    <h2>Profile User</h2>
+    <img id="profilePicPreview" class="profile-pic-large" src="" alt="Foto Profil">
+    <br>
+    <input type="file" id="profilePicInput" onchange="uploadProfilePic()"><br><br>
+    <p><b>Username:</b> <span id="profileName"></span></p>
+    <p><b>Bio:</b></p>
+    <textarea id="bioInput" rows="3" placeholder="Tulis bio kamu..."></textarea>
+    <button onclick="saveBio()">Simpan Bio</button>
+    <hr>
+    <p><b>Total Postingan:</b> <span id="totalPost"></span></p>
+    <p><b>Total Komisi:</b> </p>
+    <div class="big" id="profileKomisi"></div>
+  </div>
+</div>
+
+<!-- SAVED POSTS -->
+<div id="savedPage" style="display:none">
+  <div class="box">
+    <h2>Saved Posts</h2>
+    <div id="savedFeed"></div>
+  </div>
+</div>
+
+</div>
+</div>
+
+<script>
+const KOMISI_PER_POST = 3000;
+
+// Global storage untuk semua postingan
+let posts = JSON.parse(localStorage.getItem("posts")) || [];
+let komisi = JSON.parse(localStorage.getItem("komisi")) || {};
+let bio = JSON.parse(localStorage.getItem("bio")) || {};
+let profilePics = JSON.parse(localStorage.getItem("profilePics")) || {};
+let savedPosts = JSON.parse(localStorage.getItem("savedPosts")) || {};
+
+function currentUser(){ return localStorage.getItem("user"); }
+
+function login(){
+  const user = username.value;
+  if(!user) return alert("Isi username!");
+  localStorage.setItem("user",user);
+  if(!komisi[user]) komisi[user]=0;
+  if(!bio[user]) bio[user]="";
+  if(!profilePics[user]) profilePics[user]="";
+  if(!savedPosts[user]) savedPosts[user]=[];
+  save();
+  showBeranda();
+}
+
+// SHOW PAGES
+function showBeranda(){showOnly("beranda"); renderPosts();}
+function showPostPage(){showOnly("postPage");}
+function showKomisi(){showOnly("komisiPage"); komisiTotal.innerText = "Rp " + komisi[currentUser()].toLocaleString("id-ID");}
+function showProfile(){
+  showOnly("profilePage");
+  profileName.innerText = currentUser();
+  bioInput.value = bio[currentUser()];
+  profileKomisi.innerText = "Rp " + komisi[currentUser()].toLocaleString("id-ID");
+  totalPost.innerText = posts.filter(p=>p.user===currentUser()).length;
+  profilePicPreview.src = profilePics[currentUser()] || "";
+}
+function showSaved(){showOnly("savedPage"); renderSaved();}
+
+function showOnly(id){
+  loginPage.style.display="none";
+  homePage.style.display="block";
+  ["beranda","postPage","komisiPage","profilePage","savedPage"].forEach(p=>document.getElementById(p).style.display=(p===id?"block":"none"));
+}
+
+// POSTS
+function addPost(){
+  if(!postText.value) return alert("Isi postingan!");
+  const user = currentUser();
+  const newPost = {user,text:postText.value,link:postLink.value,likes:0,id:Date.now()};
+  posts.unshift(newPost);
+  komisi[user] += KOMISI_PER_POST;
+  postText.value=""; postLink.value="";
+  save(); renderPosts();
+}
+
+function renderPosts(){
+  feed.innerHTML="";
+  posts.forEach(p=>{
+    const imgSrc = profilePics[p.user] || "";
+    feed.innerHTML += `
+      <div class="post">
+        <img class="profile-pic" src="${imgSrc}" alt="foto">
+        <div class="post-content">
+          <h4>@${p.user}</h4>
+          <p>${p.text}</p>
+          ${p.link?`<button onclick="window.open('${p.link}','_blank')" style="margin-top:5px;padding:6px 12px;border:none;border-radius:8px;background:#1e88e5;color:white;cursor:pointer;">Beli Produk</button>`:""}
+          <div class="post-actions" style="margin-top:5px;">
+            <button onclick="likePost(${p.id})">❤️ ${p.likes}</button>
+            <button onclick="savePost(${p.id})">💾 Save</button>
+          </div>
+        </div>
+      </div>`;
+  });
+}
+
+function likePost(id){ const post = posts.find(p=>p.id===id); if(post){ post.likes++; save(); renderPosts(); }}
+function savePost(id){ const user = currentUser(); if(!savedPosts[user].includes(id)) savedPosts[user].push(id); save(); alert("Postingan disimpan!"); }
+
+function renderSaved(){
+  savedFeed.innerHTML="";
+  const user = currentUser();
+  savedPosts[user].forEach(id=>{
+    const p = posts.find(post=>post.id===id);
+    if(p){
+      const imgSrc = profilePics[p.user] || "";
+      savedFeed.innerHTML += `
+        <div class="post">
+          <img class="profile-pic" src="${imgSrc}" alt="foto">
+          <div class="post-content">
+            <h4>@${p.user}</h4>
+            <p>${p.text}</p>
+            ${p.link?`<button onclick="window.open('${p.link}','_blank')" style="margin-top:5px;padding:6px 12px;border:none;border-radius:8px;background:#1e88e5;color:white;cursor:pointer;">Beli Produk</button>`:""}
+            <div class="post-actions" style="margin-top:5px;">❤️ ${p.likes}</div>
+          </div>
+        </div>`;
+    }
+  });
+}
+
+function saveBio(){ bio[currentUser()] = bioInput.value; save(); alert("Bio disimpan!"); }
+
+function uploadProfilePic(){
+  const file = profilePicInput.files[0];
+  if(file){
+    const reader = new FileReader();
+    reader.onload = function(e){ profilePics[currentUser()] = e.target.result; profilePicPreview.src = e.target.result; save();}
+    reader.readAsDataURL(file);
+  }
+}
+
+function save(){
+  localStorage.setItem("posts",JSON.stringify(posts));
+  localStorage.setItem("komisi",JSON.stringify(komisi));
+  localStorage.setItem("bio",JSON.stringify(bio));
+  localStorage.setItem("profilePics",JSON.stringify(profilePics));
+  localStorage.setItem("savedPosts",JSON.stringify(savedPosts));
+}
+
+if(currentUser()) showBeranda();
+</script>
+
+</body>
+</html>
